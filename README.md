@@ -57,8 +57,18 @@ reduced-motion sections. Override the browser path with `CHROME_PATH` if Chrome 
 
 Live production site: **https://deepak-portfolio-navy.vercel.app** (Vercel project `deepak-portfolio`, team
 `deepak9`). The project is linked locally via `.vercel/project.json`, and `NEXT_PUBLIC_SITE_URL` is set in Vercel
-(Production + Preview). This machine has no Git, so deploys go through the Vercel CLI installed outside the project
-at `D:\vercel-cli`:
+(Production + Preview).
+
+Source code: **https://github.com/deepakturboway-lab/Updated_3D-Portfolio** (public, branch `main`). Git +
+GitHub CLI live outside the project on `D:\tools` (`D:\tools\MinGit\cmd\git.exe`, `D:\tools\gh\bin\gh.exe`, both
+added to the user PATH; `gh` is logged in as `deepakturboway-lab`). Push changes with:
+
+```powershell
+cd D:\deepak-portfolio
+git add -A; git commit -m "describe your change"; git push
+```
+
+Deploys from this machine use the Vercel CLI installed outside the project at `D:\vercel-cli`:
 
 ```powershell
 # from D:\deepak-portfolio (already linked + logged in as deepakturboway-3479)

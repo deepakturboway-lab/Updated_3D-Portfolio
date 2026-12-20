@@ -20,11 +20,16 @@ node scripts/qa2.mjs http://localhost:3100 D:/tmp/shots2   # interaction checks
 - QA scripts expect a locally installed Chrome (`CHROME_PATH` overrides `C:/Program Files/Google/Chrome/Application/chrome.exe`).
   No Playwright browser download is needed.
 - `npm run lint` maps to `next lint` (deprecated in Next 15 but functional). The build already runs ESLint + TS.
+- **Git + GitHub:** git is at `D:\tools\MinGit\cmd\git.exe` and GitHub CLI at `D:\tools\gh\bin\gh.exe` (both appended
+  to the user PATH; `gh` is logged in as `deepakturboway-lab`). The repo is initialised on `main` and tracks
+  `origin` → https://github.com/deepakturboway-lab/Updated_3D-Portfolio (public). `.env.local`, `.vercel`, `.next`,
+  `node_modules` and `*.tsbuildinfo` are ignored. The Vercel project is **not** connected to GitHub yet — deploys go
+  through the Vercel CLI (below).
 - **Vercel deployment** (production: `https://deepak-portfolio-navy.vercel.app`, project `deepak-portfolio`, team
   `deepak9`). The directory is linked via `.vercel/project.json` and the machine is logged in. Deploy with:
   `D:\vercel-cli\node_modules\.bin\vercel.cmd deploy --prod --yes` (CLI lives outside the project in `D:\vercel-cli`
-  because C: is full and there is no Git). `NEXT_PUBLIC_SITE_URL` is set in Vercel for Production/Preview; the
-  `metadataBase` fallback in `src/app/layout.tsx` matches the live URL. See README "Deploying to Vercel".
+  because C: is full). `NEXT_PUBLIC_SITE_URL` is set in Vercel for Production/Preview; the `metadataBase` fallback
+  in `src/app/layout.tsx` matches the live URL. See README "Deploying to Vercel".
 
 ## Hard invariants (don't break these)
 
@@ -113,5 +118,5 @@ node scripts/qa2.mjs http://localhost:3100 D:/tmp/shots2   # interaction checks
 - `THREE.Clock` deprecation + SwiftShader "GPU stall due to ReadPixels" warnings in the QA console come from
   Three.js/R3F and headless Chrome software WebGL; they are not app errors.
 - Windows dev environment used for the original build: redirect npm cache/temp to a roomy drive when C: is tight
-  (`npm_config_cache`, `TEMP`, `TMP`), and prefer `npx.cmd` over `npx.ps1`. Git was unavailable, so the repo is not
-  initialised — run `git init` once Git is installed.
+  (`npm_config_cache`, `TEMP`, `TMP`), and prefer `npx.cmd` over `npx.ps1`. Git and GitHub CLI were later installed
+  to `D:\tools` (see Commands above); the repo is initialised and pushed to GitHub.
