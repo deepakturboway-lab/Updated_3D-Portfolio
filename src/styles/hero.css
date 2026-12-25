@@ -434,10 +434,25 @@
   object-position: bottom center;
   user-select: none;
   pointer-events: none;
-  filter: drop-shadow(0 18px 22px rgba(4, 18, 44, 0.26));
 }
-[data-theme="dark"] .portrait-img {
+
+/* Light mode: uploaded studio photo, full-bleed across the taller 900:1367 frame.
+   The 3:4 photo crops ≈7% off each side; the subject stays centred. */
+.portrait-img--light {
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+[data-theme="dark"] .portrait-img--light {
+  display: none;
+}
+
+/* Dark mode: transparent cutout over the moonlit snow scene (never transform it). */
+.portrait-img--dark {
+  display: none;
   filter: drop-shadow(0 20px 26px rgba(0, 4, 16, 0.6)) drop-shadow(0 0 26px rgba(120, 170, 255, 0.16));
+}
+[data-theme="dark"] .portrait-img--dark {
+  display: block;
 }
 
 .portrait-fade {

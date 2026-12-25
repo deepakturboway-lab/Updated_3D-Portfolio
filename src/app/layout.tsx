@@ -83,6 +83,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <meta name="theme-color" content="#eaf5ff" />
         <link rel="preload" as="image" href="/images/bg-light-2560.avif" type="image/avif" fetchPriority="high" />
+        <link rel="preload" as="image" href="/images/portrait-light-864.webp" type="image/webp" fetchPriority="high" />
         <link rel="preload" as="image" href="/images/portrait-900.webp" type="image/webp" fetchPriority="high" />
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important;filter:none!important}.intro{display:none!important}`}</style>

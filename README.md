@@ -3,8 +3,8 @@
 A premium, dual-reality portfolio for **Deepak R** (AI & ML student · Graphic Designer · AI Engineer).
 The whole site lives on one anime coastline seen through frosted glass:
 
-- **Daylight** — sunlit bay: warm god-rays from the upper-left, sun bloom, lens-flare ghosts, drifting dust motes.
-- **Moonlit snow** — the same bay at night: moon halo, twinkling stars, three-layer snowfall, and a card-scale snow system that lands, slides and melts on the *real* portrait silhouette. The portrait's eyes are left completely natural — no light overlays or snow glints sit on them.
+- **Daylight** — sunlit bay: warm god-rays from the upper-left, sun bloom, lens-flare ghosts, drifting dust motes, and the uploaded studio photo in the hero portrait card.
+- **Moonlit snow** — the same bay at night: moon halo, twinkling stars, the cutout portrait, three-layer snowfall, and a card-scale snow system that lands, slides and melts on the *real* portrait silhouette. The portrait's eyes are left completely natural — no light overlays or snow glints sit on them.
 
 Built with Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4 (theme layer) + hand-written semantic CSS · Three.js / React Three Fiber / Drei · GSAP ScrollTrigger · Lenis.
 
@@ -112,8 +112,8 @@ src/
    └─ sections.css        section panels + about / skills / work / journey / contact + dialog + art scenes
 ```
 
-`design/reference/` holds the original source art (light/dark backgrounds, cutout portrait, icon sheet, brief);
-`public/` contains only optimized derivatives.
+`design/reference/` holds the original source art (light/dark backgrounds, cutout portrait, light-mode studio photo
+`portrait-light.jpg`, icon sheet, brief); `public/` contains only optimized derivatives.
 
 ### The hero portrait card (layer stack)
 
@@ -123,16 +123,23 @@ removed). Inside `.portrait-frame` the layers are ordered by z-index:
 
 | z | Layer | Notes |
 | --- | --- | --- |
-| 0 | `.portrait-sky` | halo ring, stylised cloud lines, stars |
+| 0 | `.portrait-sky` | halo ring, stylised cloud lines, stars (behind the light photo, visible in dark mode) |
 | 1 | `.snow-canvas--back` | snow behind the cutout (z < 0.58) |
-| 2 | `.portrait-img` | trimmed cutout, **never transformed** so overlays stay aligned |
+| 2 | `.portrait-img` | `.portrait-img--light` (uploaded studio photo) in light mode / `.portrait-img--dark` (trimmed cutout, **never transformed**) in dark mode |
 | 3 | `.portrait-fade` | bottom fade into the name plate |
 | 4 | `.snow-canvas--front` | snow in front of the cutout |
 | 5 | — | intentionally unused: the portrait's eyes get **no** glint/sparkle overlay |
 | 6 | `.portrait-frost` | dark-mode frost tint |
 | 8 | `.profile-plate` | glass name plate (the top-left "Portrait · 2026" tag was removed) |
 
-- **Eye guard:** the portrait image is shown as-is with normal eyes. `SnowOverlay` only uses the eye centres
+- **Theme-aware portrait:** both portraits stay mounted and are swapped with CSS `[data-theme="dark"]` so the right
+  photo shows on first paint (no hydration flash). Light mode shows the uploaded studio photo
+  (`design/reference/portrait-light.jpg` → `portrait-light-864.webp` / `portrait-light-432.webp`) full-bleed with
+  `object-fit: cover` across the taller 900:1367 frame (the 3:4 photo crops ≈ 7 % off each side, subject centred).
+  Dark mode keeps the transparent cutout (`portrait-900.webp` / `portrait-360.webp`) sitting in the moonlit snow
+  scene. The nav `.avatar-chip` swaps the same way (light = photo zoomed on the face, dark = cutout). Both portrait
+  files are preloaded in `layout.tsx` so toggling is instant.
+- **Eye guard:** the portrait image is shown as-is with normal eyes (dark cutout). `SnowOverlay` only uses the eye centres
   (`EYES` in `SnowOverlay.tsx`: viewer-left ≈ `(41.9%, 18.65%)`, viewer-right ≈ `(53.5%, 18.65%)`) to keep
   flakes from settling on the eyes (≈ 0.08 frame-width radius); no eye brightening/sparkle is drawn and there are
   no `.eye-glint` elements or CSS rules anymore.
@@ -142,7 +149,7 @@ removed). Inside `.portrait-frame` the layers are ordered by z-index:
   collide against the mask, settle as small caps (1.2–2.8 s), slide off symmetry breaks, melt, and respawn.
   The canvas pauses when the tab is hidden or the card is off-screen.
 - **Card switch:** after scrolling past the hero, the same portrait shrinks into the fixed `.avatar-chip`
-  in the top-right of the nav pill.
+  in the top-right of the nav pill (theme-aware: studio photo in light, snow cutout in dark).
 
 ### Motion & rendering architecture
 
@@ -195,8 +202,9 @@ should be replaced with Deepak's real details:
 8. **Domain** — the site is live at `https://deepak-portfolio-navy.vercel.app` (`deepak-portfolio.vercel.app` was
    already taken). Add a custom domain in Vercel and update `NEXT_PUBLIC_SITE_URL` + the `metadataBase` fallback if
    you want a branded URL.
-9. **Portrait image** — the cutout itself comes from the supplied reference art; the "Portrait · 2026" caption tag
-   that used to sit on the card has been removed.
+9. **Portrait images** — the dark-mode cutout comes from the supplied reference art and the light-mode studio photo
+   (`design/reference/portrait-light.jpg`) is the image uploaded by Deepak on 25 Dec 2026; the "Portrait · 2026"
+   caption tag that used to sit on the card has been removed.
 
 The hero portrait, background paintings, brand icons, typography and all copy that came from the brief are real
 inputs; nothing is fetched from third parties at runtime.
@@ -211,8 +219,9 @@ inputs; nothing is fetched from third parties at runtime.
 - Focus-visible styles, 44 px+ touch targets on menu/theme controls, colour-independent active states.
 - `prefers-reduced-motion` honoured by CSS, GSAP, Lenis, R3F, intro, cursor, snow overlay and atmosphere canvas.
 - Canvas loops stop when the tab is hidden or the element leaves the viewport; device-tier snow/DPR scaling.
-- Responsive images: `<picture>` AVIF → WebP with 1280/2560 cuts for backgrounds, 360/900 cuts for the portrait,
-  `preload` of the LCP background + portrait, `fetchPriority="high"`.
+- Responsive images: `<picture>` AVIF → WebP with 1280/2560 cuts for backgrounds, 360/900 cuts for the cutout
+  portrait and 432/864 cuts for the light-mode studio photo, `preload` of the LCP background + both portraits,
+  `fetchPriority="high"`.
 - Animations are limited to transform/opacity/filter; heavy blur is confined to small glass surfaces plus the
   outer section panels; inner cards use blur-free `.glass-lite` to avoid nested backdrop filters.
 - No cookie banners, no analytics, no third-party scripts, no audio.

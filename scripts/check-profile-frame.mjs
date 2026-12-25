@@ -33,7 +33,9 @@ const measure = () =>
   page.evaluate(() => {
     const card = document.querySelector(".profile-card");
     const frame = document.querySelector(".portrait-frame");
-    const img = document.querySelector(".portrait-img");
+    const img = [...document.querySelectorAll(".portrait-img")].find(
+      (el) => getComputedStyle(el).display !== "none",
+    );
     const c = card.getBoundingClientRect();
     const f = frame.getBoundingClientRect();
     const i = img.getBoundingClientRect();

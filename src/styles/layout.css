@@ -403,6 +403,7 @@
   border-color: var(--accent-ring);
 }
 .avatar-chip__img {
+  position: relative;
   width: 32px;
   height: 32px;
   flex: none;
@@ -415,12 +416,29 @@
   background: linear-gradient(180deg, #18316a, #0b1a40);
 }
 .avatar-chip__img img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 12%;
   transform: scale(1.75);
   transform-origin: 50% 22%;
+}
+/* Light mode shows the uploaded photo; zoom on the eyes (≈26% down the 3:4 frame). */
+.avatar-chip__img .avatar-img--light {
+  object-position: 50% 0%;
+  transform: scale(2.05);
+  transform-origin: 50% 36%;
+}
+.avatar-chip__img .avatar-img--dark {
+  display: none;
+}
+[data-theme="dark"] .avatar-chip__img .avatar-img--light {
+  display: none;
+}
+[data-theme="dark"] .avatar-chip__img .avatar-img--dark {
+  display: block;
 }
 .avatar-chip__text {
   display: flex;

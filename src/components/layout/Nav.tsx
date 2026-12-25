@@ -112,7 +112,22 @@ export default function Nav() {
             tabIndex={pastHero ? 0 : -1}
           >
             <span className="avatar-chip__img">
-              <img src={ASSETS.portrait.small} alt="" width={64} height={64} draggable={false} />
+              <img
+                className="avatar-img avatar-img--light"
+                src={ASSETS.portraitLight.small}
+                alt=""
+                width={64}
+                height={64}
+                draggable={false}
+              />
+              <img
+                className="avatar-img avatar-img--dark"
+                src={ASSETS.portrait.small}
+                alt=""
+                width={64}
+                height={64}
+                draggable={false}
+              />
             </span>
             <span className="avatar-chip__text">
               <span className="avatar-chip__name">Deepak R</span>

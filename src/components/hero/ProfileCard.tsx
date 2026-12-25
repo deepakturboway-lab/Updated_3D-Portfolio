@@ -8,8 +8,13 @@ import SnowOverlay from "./SnowOverlay";
 /**
  * Hero glass portrait card.
  * Layer order inside `.portrait-frame` (z-index):
- *   sky 0 → back snow 1 → cutout portrait 2 → fade 3 → front snow 4 →
+ *   sky 0 → back snow 1 → portrait 2 → fade 3 → front snow 4 →
  *   frost 6 → name plate 8. The eyes in the portrait are left untouched.
+ *
+ * Two portraits are mounted and CSS swaps them with `[data-theme="dark"]`,
+ * so the right photo is visible on first paint:
+ *   light → uploaded studio photo (opaque, full-bleed)
+ *   dark  → transparent cutout that sits in the moonlit snow scene
  */
 export default function ProfileCard() {
   const { theme, mounted } = useTheme();
@@ -28,7 +33,19 @@ export default function ProfileCard() {
           <SnowOverlay active={dark} />
 
           <img
-            className="portrait-img"
+            className="portrait-img portrait-img--light"
+            src={ASSETS.portraitLight.src}
+            srcSet={`${ASSETS.portraitLight.small} 432w, ${ASSETS.portraitLight.src} 864w`}
+            sizes="(max-width: 1023px) 78vw, 388px"
+            width={ASSETS.portraitLight.width}
+            height={ASSETS.portraitLight.height}
+            alt="Deepak R in a white printed T-shirt against a studio backdrop"
+            draggable={false}
+            decoding="async"
+          />
+
+          <img
+            className="portrait-img portrait-img--dark"
             src={ASSETS.portrait.src}
             srcSet={`${ASSETS.portrait.small} 360w, ${ASSETS.portrait.src} 900w`}
             sizes="(max-width: 1023px) 78vw, 388px"

@@ -21,4 +21,11 @@ export const ASSETS = {
     height: 1367,
     aspect: 0.65838,
   },
+  portraitLight: {
+    src: "/images/portrait-light-864.webp",
+    small: "/images/portrait-light-432.webp",
+    width: 864,
+    height: 1152,
+    aspect: 0.75000,
+  },
 } as const;

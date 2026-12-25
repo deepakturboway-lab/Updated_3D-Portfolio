@@ -13,6 +13,7 @@ node scripts/export-icons.mjs                 # regenerate src/content/icon-path
 node scripts/make-og.mjs                      # regenerate public/og.jpg
 node scripts/qa.mjs  http://localhost:3100 D:/tmp/shots    # screenshots + console log check
 node scripts/qa2.mjs http://localhost:3100 D:/tmp/shots2   # interaction checks
+node scripts/check-portrait-theme.mjs http://localhost:3100 D:/tmp/shots-portrait  # light/dark portrait swap check
 ```
 
 - `next/font/google` fetches Fraunces + Manrope at build time. A cold build on an offline machine fails — the
@@ -40,12 +41,17 @@ node scripts/qa2.mjs http://localhost:3100 D:/tmp/shots2   # interaction checks
 2. **No nested backdrop-filter dependence.** `.nav-shell` already owns a backdrop-filter. Children that overlap hero
    content (e.g. `.mobile-menu`) must use an opaque/mostly opaque background, not their own translucent blur.
    `.project-dialog[open]` is top-layer so it *can* use backdrop-filter.
-3. **Portrait alignment.** `.portrait-img` must stay untransformed (no scale/translate/zoom) inside `.portrait-frame`,
-   and the portrait's eyes must stay natural — no glint/sparkle overlays (the old `.eye-glint` layer at z 5 was
-   removed on purpose, as was `SnowOverlay`'s eye brightening/sparkle). `EYES` in `SnowOverlay.tsx` (viewer-left
+3. **Theme-aware portraits.** Light mode shows the uploaded studio photo (`.portrait-img--light`, source
+   `design/reference/portrait-light.jpg` → `portrait-light-864/432.webp`, opaque 3:4, `object-fit: cover` full-bleed
+   in the 900:1367 frame); dark mode shows the transparent cutout (`.portrait-img--dark` → `portrait-900/360.webp`).
+   Both stay mounted and CSS `[data-theme="dark"]` swaps them before first paint — do not swap `src` in React
+   (hydration flash). **Never transform `.portrait-img--dark`** (no scale/translate/zoom) inside `.portrait-frame`,
+   and keep the portrait's eyes natural — no glint/sparkle overlays (the old `.eye-glint` layer at z 5 was removed
+   on purpose, as was `SnowOverlay`'s eye brightening/sparkle). `EYES` in `SnowOverlay.tsx` (viewer-left
    ≈ 41.9% x / 18.65% y, viewer-right ≈ 53.5% x / 18.65% y of the trimmed 900×1367 frame) only keeps snow from
-   settling on the eyes; the alpha mask JSON assumes the same trimmed portrait frame. Re-run calibration and
-   regenerate the mask with `prepare-assets.mjs` if the portrait asset changes.
+   settling on the eyes; the alpha mask JSON assumes the same trimmed cutout frame (it is not used in light mode).
+   Re-run `prepare-assets.mjs` if either portrait file changes. `Nav.tsx`'s `.avatar-chip` mirrors the swap with
+   `.avatar-img--light` / `.avatar-img--dark`.
 4. **Theme + intro no-flash script** in `layout.tsx` must keep writing `data-theme` + `color-scheme`, adding `js-motion`
    only when `prefers-reduced-motion` is not `reduce`, and adding `intro-off` when motion is reduced or
    `sessionStorage["dr-intro-seen"] === "1"` (CSS `.intro-off .intro { display:none }` hides the server-rendered
@@ -109,8 +115,12 @@ node scripts/qa2.mjs http://localhost:3100 D:/tmp/shots2   # interaction checks
 - `hero.css` hides `.icon-stage` under 560 px; `.icon-floaters` is the fallback everywhere the R3F gate fails.
 - `ThemeProvider` starts with `theme="light", mounted=false` for SSR. Components that change visuals by theme
   (ProfileCard → SnowOverlay) must compute `dark = mounted && theme === "dark"` to avoid hydration mismatches.
+  Image swaps (ProfileCard, Nav avatar) are pure CSS on `[data-theme="dark"]`, not React conditionals, so first
+  paint is already correct.
 - Snow overlay canvases keep the browser default 300×150 backing store until dark mode activates; the effect sizes
-  them via `ResizeObserver`/`resize()`.
+  them via `ResizeObserver`/`resize()` (desktop `376×571`, mobile `304×462`).
+- `scripts/check-portrait-theme.mjs` clicks the real `.theme-toggle`; headless SwiftShader View Transitions can
+  take several seconds to run the callback, so the script waits on `data-theme` instead of a fixed timeout.
 - `ScrollToSection` adds `-84px` offset (anchor scroll margin is 92 px) except for `home`.
 - `AtmosphereCanvas` sun origin `(0.12W, 0.24H)` and moon origin `(0.42W, 0.125H)` are aligned to the supplied
   background art; if you swap the art, update both the CSS/JS constants (`AtmosphereCanvas.tsx`) and glance at
